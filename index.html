@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1120">
+<meta name="description" content="StudySprint helps students plan their studies, track assignments, calculate grades and stay focused.">
+<title>StudySprint — Study Smarter</title>
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#111b2d;
+  --panel2:#17243a;
+  --border:#263650;
+  --text:#f1f5fb;
+  --muted:#91a2bb;
+  --blue:#5798ff;
+  --cyan:#55d6e8;
+  --green:#39d69a;
+  --red:#ff7185;
+  --radius:16px;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  padding:25px 17px;
+  border-right:1px solid var(--border);
+  background:#0d1627;
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+}
+.brand {display:flex;align-items:center;gap:11px;padding:4px 8px 35px}
+.logo {
+  width:39px;height:39px;border-radius:12px;
+  background:linear-gradient(135deg,#5798ff,#55d6e8);
+  display:grid;place-items:center;color:#071326;font-size:23px;font-weight:900;
+}
+.brand-name {font-size:19px;font-weight:800;letter-spacing:-.5px}
+.brand-name span {color:var(--blue)}
+.nav-label {
+  color:#657892;font-size:10px;font-weight:800;
+  letter-spacing:1.5px;padding:10px 12px;
+}
+.nav-btn {
+  width:100%;border:0;background:transparent;color:var(--muted);
+  padding:12px;border-radius:10px;text-align:left;margin:3px 0;
+  display:flex;align-items:center;gap:12px;font-size:14px;
+}
+.nav-btn:hover,.nav-btn.active {background:#1b2b44;color:white}
+.nav-btn.active {box-shadow:inset 3px 0 var(--blue)}
+.nav-icon {width:21px;text-align:center;font-size:17px}
+.sidebar-bottom {margin-top:auto;border-top:1px solid var(--border);padding-top:20px}
+.profile {display:flex;align-items:center;gap:10px;padding:10px}
+.avatar {
+  background:#294d7b;color:#b8d6ff;border-radius:50%;
+  width:35px;height:35px;display:grid;place-items:center;font-weight:800;
+}
+.profile small {display:block;color:var(--muted);margin-top:3px}
+.main {flex:1;min-width:0;padding:32px clamp(17px,4vw,55px);max-width:1500px;margin:auto}
+.topbar {display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:15px}
+.topbar small {color:var(--muted)}
+h1 {font-size:27px;letter-spacing:-1px;margin:0 0 7px}
+h2 {font-size:20px;margin:0}
+h3 {font-size:15px;margin:0}
+.subtitle {color:var(--muted);font-size:14px}
+.date-label {color:var(--muted);font-size:13px}
+.page {display:none}
+.page.active {display:block}
+.grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:19px;margin-bottom:17px;
+}
+.stat {min-height:120px}
+.stat-top {display:flex;justify-content:space-between;align-items:center}
+.stat-icon {
+  width:36px;height:36px;border-radius:11px;
+  display:grid;place-items:center;background:#1d3453;font-size:17px;
+}
+.stat-number {font-size:29px;font-weight:800;margin-top:13px}
+.stat-label {font-size:13px;color:var(--muted);margin-top:3px}
+.section-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 15px}
+.content-grid {display:grid;grid-template-columns:1.4fr 1fr;gap:17px}
+.task-row {
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--border);
+}
+.task-row:last-child {border:0}
+.task-check {width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+.task-info {flex:1;min-width:0}
+.task-info strong {display:block;font-size:13px;overflow-wrap:anywhere}
+.task-info small {color:var(--muted);font-size:11px}
+.task-row.done strong {text-decoration:line-through;color:#71829b}
+.tag {font-size:10px;padding:5px 8px;border-radius:20px;background:#1c3555;color:#9bc4ff;white-space:nowrap}
+.tag.high {background:#462433;color:#ff9bad}
+.tag.medium {background:#42371d;color:#f8d37d}
+.tag.low {background:#173c35;color:#7be2ba}
+.progress {height:7px;background:#263650;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress-fill {height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:10px}
+.btn {
+  background:var(--blue);color:white;border:0;border-radius:9px;
+  padding:10px 15px;font-weight:700;font-size:12px;
+}
+.btn:hover {filter:brightness(1.12)}
+.btn.secondary {background:#20334e;color:#dceaff;border:1px solid #344d70}
+.btn.danger {background:#512638;color:#ffadbb}
+.btn.small {padding:7px 10px}
+.input,select {
+  background:#0d1728;color:var(--text);border:1px solid var(--border);
+  border-radius:9px;padding:11px;width:100%;outline:none;
+}
+.input:focus,select:focus {border-color:var(--blue)}
+.form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.field label {display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field.full {grid-column:1/-1}
+.actions {display:flex;gap:8px;flex-wrap:wrap}
+.empty {color:var(--muted);font-size:13px;padding:20px 0;text-align:center}
+.tool-card {display:flex;flex-direction:column;gap:9px}
+.tool-card p {color:var(--muted);font-size:12px;margin:0;line-height:1.6}
+.tool-card .btn {align-self:flex-start;margin-top:auto}
+.timer-display {font-size:65px;font-weight:800;letter-spacing:-3px;text-align:center;margin:30px 0 10px;font-variant-numeric:tabular-nums}
+.timer-mode {text-align:center;color:var(--muted);font-size:13px}
+.timer-actions {display:flex;justify-content:center;gap:10px;margin:20px}
+.grade-result {font-size:37px;font-weight:800;color:var(--green);margin:12px 0}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;font-size:13px}
+td,th {padding:12px;text-align:left;border-bottom:1px solid var(--border)}
+th {color:var(--muted);font-weight:600}
+.toast {
+  position:fixed;bottom:22px;right:22px;background:#1d3e38;
+  border:1px solid #327b65;color:#c3ffe9;padding:12px 18px;
+  border-radius:10px;font-size:13px;display:none;z-index:10;
+}
+.mobile-menu {display:none}
+footer {color:#64758e;text-align:center;font-size:11px;margin:40px 0 10px}
+@media(max-width:950px) {
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content-grid {grid-template-columns:1fr}
+}
+@media(max-width:650px) {
+  .sidebar {
+    position:fixed;left:-260px;top:0;bottom:0;z-index:20;
+    transition:left .2s;width:245px;
+  }
+  .sidebar.open {left:0}
+  .mobile-menu {display:inline-block}
+  .main {padding:20px 15px}
+  .topbar {margin-bottom:24px}
+  h1 {font-size:22px}
+  .grid {gap:9px}
+  .stat {padding:13px;min-height:105px}
+  .stat-number {font-size:24px}
+  .card {padding:15px}
+  .form-grid {grid-template-columns:1fr}
+  .field.full {grid-column:auto}
+  .timer-display {font-size:53px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div class="brand-name">Study<span>Sprint</span></div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+  <button class="nav-btn" data-page="planner"><span class="nav-icon">◷</span>Study planner</button>
+  <button class="nav-btn" data-page="tasks"><span class="nav-icon">☑</span>Assignments</button>
+  <button class="nav-btn" data-page="grades"><span class="nav-icon">▤</span>Grade calculator</button>
+  <button class="nav-btn" data-page="timer"><span class="nav-icon">◉</span>Focus timer</button>
+  <div class="sidebar-bottom">
+    <div class="nav-label">YOUR ACCOUNT</div>
+    <div class="profile">
+      <div class="avatar" id="avatar">S</div>
+      <div><strong id="profileName">Student</strong><small>StudySprint member</small></div>
+    </div>
+    <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <small id="today"></small>
+      <h1 id="pageTitle">Welcome back!</h1>
+      <div class="subtitle" id="pageSubtitle">Let's make today productive.</div>
+    </div>
+    <div class="date-label">✦ STUDY SMARTER</div>
+  </div>
+
+  <section class="page active" id="dashboard">
+    <div class="grid">
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Total assignments</span><span class="stat-icon">☑</span></div>
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-label">All your tasks</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Completed</span><span class="stat-icon">✓</span></div>
+        <div class="stat-number" id="statDone">0</div>
+        <div class="stat-label">Tasks finished</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Remaining</span><span class="stat-icon">◷</span></div>
+        <div class="stat-number" id="statRemaining">0</div>
+        <div class="stat-label">Still to complete</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Completion</span><span class="stat-icon">↗</span></div>
+        <div class="stat-number" id="statPercent">0%</div>
+        <div class="stat-label">Overall progress</div>
+      </div>
+    </div>
+    <div class="content-grid">
+      <div class="card">
+        <div class="section-heading" style="margin-top:0">
+          <h3>Upcoming assignments</h3>
+          <button class="btn secondary small" onclick="showPage('tasks')">View all →</button>
+        </div>
+        <div id="dashboardTasks"></div>
+      </div>
+      <div class="card">
+        <h3>Productivity overview</h3>
+        <div class="grade-result" id="dashboardProgress">0%</div>
+        <div class="subtitle">Your completed assignments</div>
+        <div class="progress"><div class="progress-fill" id="dashboardBar" style="width:0%"></div></div>
+        <p class="subtitle" style="line-height:1.7;margin-top:20px">Small steps every day lead to big results. Keep going!</p>
+        <button class="btn" onclick="showPage('planner')">Plan my study →</button>
+      </div>
+    </div>
+    <div class="section-heading"><h2>Your tools</h2></div>
+    <div class="grid">
+      <div class="card tool-card"><span class="stat-icon">◷</span><h3>Study planner</h3><p>Organise your study sessions and subjects.</p><button class="btn secondary" onclick="showPage('planner')">Open planner</button></div>
+      <div class="card tool-card"><span class="stat-icon">☑</span><h3>Assignments</h3><p>Keep track of deadlines and schoolwork.</p><button class="btn secondary" onclick="showPage('tasks')">Open tracker</button></div>
+      <div class="card tool-card"><span class="stat-icon">▤</span><h3>Grade calculator</h3><p>Calculate averages and weighted grades.</p><button class="btn secondary" onclick="showPage('grades')">Calculate grades</button></div>
+      <div class="card tool-card"><span class="stat-icon">◉</span><h3>Focus timer</h3><p>Work in focused sessions with breaks.</p><button class="btn secondary" onclick="showPage('timer')">Start focusing</button></div>
+    </div>
+  </section>
+
+  <section class="page" id="planner">
+    <div class="card">
+      <h3>Create a study session</h3>
+      <div class="form-grid">
+        <div class="field"><label>Subject</label><input class="input" id="planSubject" placeholder="e.g. Mathematics"></div>
+        <div class="field"><label>Date</label><input class="input" id="planDate" type="date"></div>
+        <div class="field"><label>Start time</label><input class="input" id="planTime" type="time"></div>
+        <div class="field"><label>Duration (minutes)</label><input class="input" id="planDuration" type="number" min="5" value="45"></div>
+        <div class="field full"><label>What will you study?</label><input class="input" id="planNotes" placeholder="e.g. Revise algebra and practise questions"></div>
+      </div>
+      <button class="btn" onclick="addPlan()">+ Add study session</button>
+    </div>
+    <div class="card">
+      <h3>Your study schedule</h3>
+      <div id="planList"></div>
+    </div>
+  </section>
+
+  <section class="page" id="tasks">
+    <div class="card">
+      <h3>Add an assignment</h3>
+      <div class="form-grid">
+        <div class="field"><label>Assignment name</label><input class="input" id="taskName" placeholder="e.g. Science lab report"></div>
+        <div class="field"><label>Subject</label><input class="input" id="taskSubject" placeholder="e.g. Science"></div>
+        <div class="field"><label>Due date</label><input class="input" id="taskDue" type="date"></div>
+        <div class="field"><label>Priority</label><select id="taskPriority" class="input"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+      </div>
+      <button class="btn" onclick="addTask()">+ Add assignment</button>
+    </div>
+    <div class="card">
+      <div class="section-heading" style="margin-top:0"><h3>Your assignments</h3><select id="taskFilter" class="input" style="width:auto" onchange="renderTasks()"><option value="all">All tasks</option><option value="active">Incomplete</option><option value="done">Completed</option></select></div>
+      <div id="taskList"></div>
+    </div>
+  </section>
+
+  <section class="page" id="grades">
+    <div class="card">
+      <h3>Grade calculator</h3>
+      <p class="subtitle">Enter your marks to calculate your average.</p>
+      <div class="form-grid">
+        <div class="field"><label>Assessment name</label><input class="input" id="gradeName" placeholder="e.g. Maths test"></div>
+        <div class="field"><label>Your score (%)</label><input class="input" id="gradeScore" type="number" min="0" max="100" placeholder="e.g. 85"></div>
+        <div class="field"><label>Weight (%)</label><input class="input" id="gradeWeight" type="number" min="1" max="100" value="100"></div>
+      </div>
+      <button class="btn" onclick="addGrade()">+ Add result</button>
+    </div>
+    <div class="card">
+      <h3>Your results</h3>
+      <div class="grade-result" id="gradeAverage">—</div>
+      <div class="subtitle" id="gradeExplanation">Add your first result to calculate your average.</div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table><thead><tr><th>Assessment</th><th>Score</th><th>Weight</th><th></th></tr></thead><tbody id="gradeList"></tbody></table>
+      </div>
+      <button class="btn secondary small" style="margin-top:15px" onclick="clearGrades()">Clear all results</button>
+    </div>
+  </section>
+
+  <section class="page" id="timer">
+    <div class="card" style="max-width:600px;margin:0 auto">
+      <h3 style="text-align:center">Focus session</h3>
+      <div class="timer-mode" id="timerMode">FOCUS TIME</div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="progress"><div class="progress-fill" id="timerBar" style="width:100%"></div></div>
+      <div class="timer-actions">
+        <button class="btn" id="timerStart" onclick="toggleTimer()">Start</button>
+        <button class="btn secondary" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn secondary small" onclick="setTimer(25,'Focus time')">25 min focus</button>
+        <button class="btn secondary small" onclick="setTimer(5,'Short break')">5 min break</button>
+        <button class="btn secondary small" onclick="setTimer(15,'Long break')">15 min break</button>
+      </div>
+      <p class="subtitle" style="text-align:center;margin-top:22px">Focus on one task at a time. You've got this.</p>
+    </div>
+  </section>
+
+  <section class="page" id="settings">
+    <div class="card">
+      <h3>Personal settings</h3>
+      <div class="form-grid">
+        <div class="field full"><label>Your name</label><input class="input" id="studentName" placeholder="Enter your name"></div>
+      </div>
+      <button class="btn" onclick="saveSettings()">Save settings</button>
+      <p class="subtitle" style="margin-top:18px">Your tasks, plans and results are saved locally in this browser. They are not automatically synced across devices.</p>
+    </div>
+    <div class="card">
+      <h3>Data management</h3>
+      <p class="subtitle">Export a backup of your StudySprint data or reset your local data.</p>
+      <div class="actions">
+        <button class="btn secondary" onclick="exportData()">Export backup</button>
+        <button class="btn danger" onclick="clearData()">Reset all data</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>StudySprint © 2026 · Study smarter. Not harder.</footer>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const defaults = {tasks:[],plans:[],grades:[],name:"Student"};
+let data;
+try {
+  data = JSON.parse(localStorage.getItem("studysprint_data")) || structuredClone(defaults);
+} catch(e) { data = structuredClone(defaults); }
+
+function save() {
+  try {
+    localStorage.setItem("studysprint_data",JSON.stringify(data));
+  } catch(e) { notify("Browser storage is full. Export a backup."); }
+  renderAll();
+}
+function notify(message) {
+  const el=document.getElementById("toast");
+  el.textContent=message;el.style.display="block";
+  clearTimeout(window.toastTimeout);
+  window.toastTimeout=setTimeout(()=>el.style.display="none",2500);
+}
+const today=new Date();
+document.getElementById("today").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+document.getElementById("planDate").value=localDate();
+function localDate(d=new Date()) {
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+const titles={
+ dashboard:["Welcome back!","Let's make today productive."],
+ planner:["Study planner","Build a study routine that works for you."],
+ tasks:["Assignments","Stay on top of every deadline."],
+ grades:["Grade calculator","Understand your academic progress."],
+ timer:["Focus timer","Make every study session count."],
+ settings:["Settings","Personalise your StudySprint experience."]
+};
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+  document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.getElementById("pageTitle").textContent=titles[page][0];
+  document.getElementById("pageSubtitle").textContent=titles[page][1];
+  document.getElementById("sidebar").classList.remove("open");
+  renderAll();
+}
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function addTask() {
+  const name=document.getElementById("taskName").value.trim();
+  const subject=document.getElementById("taskSubject").value.trim();
+  const due=document.getElementById("taskDue").value;
+  if(!name||!subject||!due){notify("Please complete all assignment fields.");return;}
+  data.tasks.push({id:Date.now(),name,subject,due,priority:document.getElementById("taskPriority").value,done:false});
+  ["taskName","taskSubject","taskDue"].forEach(id=>document.getElementById(id).value="");
+  save();notify("Assignment added!");
+}
+function toggleTask(id) {
+  const t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;
+  save();
+}
+function deleteTask(id) {
+  data.tasks=data.tasks.filter(x=>x.id!==id);save();notify("Assignment deleted.");
+}
+function taskHTML(t) {
+  return `<div class="task-row ${t.done?"done":""}">
+  <input class="task-check" type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+  <div class="task-info"><strong>${escapeHTML(t.name)}</strong><small>${escapeHTML(t.subject)} · Due ${escapeHTML(t.due)}</small></div>
+  <span class="tag ${t.priority}">${t.priority}</span>
+  <button class="btn danger small" onclick="deleteTask(${t.id})">×</button>
+  </div>`;
+}
+function renderTasks() {
+  const filter=document.getElementById("taskFilter").value;
+  let list=[...data.tasks].sort((a,b)=>a.due.localeCompare(b.due));
+  if(filter==="active")list=list.filter(t=>!t.done);
+  if(filter==="done")list=list.filter(t=>t.done);
+  document.getElementById("taskList").innerHTML=list.length?list.map(taskHTML).join(""):'<div class="empty">No assignments here yet. Add your first one above!</div>';
+}
+function addPlan() {
+  const subject=document.getElementById("planSubject").value.trim();
+  const date=document.getElementById("planDate").value;
+  const time=document.getElementById("planTime").value;
+  const duration=Number(document.getElementById("planDuration").value);
+  const notes=document.getElementById("planNotes").value.trim();
+  if(!subject||!date||!time||!duration||duration<5){notify("Please enter a subject, date, time and valid duration.");return;}
+  data.plans.push({id:Date.now(),subject,date,time,duration,notes});
+  ["planSubject","planTime","planNotes"].forEach(id=>document.getElementById(id).value="");
+  save();notify("Study session added!");
+}
+function deletePlan(id) {
+  data.plans=data.plans.filter(p=>p.id!==id);save();
+}
+function renderPlans() {
+  const list=[...data.plans].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  document.getElementById("planList").innerHTML=list.length?list.map(p=>`
+  <div class="task-row">
+  <span class="stat-icon">◷</span>
+  <div class="task-info"><strong>${escapeHTML(p.subject)}</strong><small>${escapeHTML(p.date)} · ${escapeHTML(p.time)} · ${p.duration} minutes ${p.notes?"· "+escapeHTML(p.notes):""}</small></div>
+  <button class="btn danger small" onclick="deletePlan(${p.id})">×</button></div>`).join(""):'<div class="empty">No study sessions planned yet.</div>';
+}
+function addGrade() {
+  const name=document.getElementById("gradeName").value.trim();
+  const score=Number(document.getElementById("gradeScore").value);
+  const weight=Number(document.getElementById("gradeWeight").value);
+  if(!name||document.getElementById("gradeScore").value===""||score<0||score>100||!weight||weight<1||weight>100){notify("Enter a valid name, score and weight.");return;}
+  data.grades.push({id:Date.now(),name,score,weight});
+  document.getElementById("gradeName").value="";
+  document.getElementById("gradeScore").value="";
+  save();notify("Grade added!");
+}
+function deleteGrade(id) {
+  data.grades=data.grades.filter(g=>g.id!==id);save();
+}
+function clearGrades() {
+  if(confirm("Delete all grade results?")){data.grades=[];save();}
+}
+function renderGrades() {
+  const totalWeight=data.grades.reduce((s,g)=>s+g.weight,0);
+  const average=totalWeight?data.grades.reduce((s,g)=>s+g.score*g.weight,0)/totalWeight:null;
+  document.getElementById("gradeAverage").textContent=average===null?"—":average.toFixed(1)+"%";
+  document.getElementById("gradeExplanation").textContent=average===null?"Add your first result to calculate your average.":"Weighted average across "+data.grades.length+" assessment(s).";
+  document.getElementById("gradeList").innerHTML=data.grades.map(g=>`<tr><td>${escapeHTML(g.name)}</td><td>${g.score}%</td><td>${g.weight}%</td><td><button class="btn danger small" onclick="deleteGrade(${g.id})">×</button></td></tr>`).join("");
+}
+function renderDashboard() {
+  const total=data.tasks.length,done=data.tasks.filter(t=>t.done).length;
+  const percent=total?Math.round(done/total*100):0;
+  document.getElementById("statTotal").textContent=total;
+  document.getElementById("statDone").textContent=done;
+  document.getElementById("statRemaining").textContent=total-done;
+  document.getElementById("statPercent").textContent=percent+"%";
+  document.getElementById("dashboardProgress").textContent=percent+"%";
+  document.getElementById("dashboardBar").style.width=percent+"%";
+  const upcoming=data.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+  document.getElementById("dashboardTasks").innerHTML=upcoming.length?upcoming.map(taskHTML).join(""):'<div class="empty">You're all caught up! Add an assignment when you need to.</div>';
+}
+function renderSettings() {
+  document.getElementById("studentName").value=data.name||"Student";
+  document.getElementById("profileName").textContent=data.name||"Student";
+  document.getElementById("avatar").textContent=(data.name||"S").trim().charAt(0).toUpperCase();
+  document.getElementById("pageTitle").textContent="Welcome back, "+(data.name||"Student")+"!";
+}
+function saveSettings() {
+  data.name=document.getElementById("studentName").value.trim()||"Student";
+  save();notify("Settings saved!");
+}
+function exportData() {
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="studysprint-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function clearData() {
+  if(confirm("This will delete all your tasks, plans and grades from this browser. Continue?")){
+    data=structuredClone(defaults);save();notify("Local data reset.");
+  }
+}
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderAll() {
+  renderTasks();renderPlans();renderGrades();renderDashboard();renderSettings();
+}
+let timerSeconds=1500,timerTotal=1500,timerInterval=null;
+let timerLabel="Focus time";
+function displayTimer() {
+  const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+  document.getElementById("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  document.getElementById("timerMode").textContent=timerLabel.toUpperCase();
+  document.getElementById("timerBar").style.width=(timerSeconds/timerTotal*100)+"%";
+}
+function setTimer(minutes,label) {
+  clearInterval(timerInterval);timerInterval=null;
+  timerTotal=minutes*60;timerSeconds=timerTotal;timerLabel=label;
+  document.getElementById("timerStart").textContent="Start";displayTimer();
+}
+function toggleTimer() {
+  if(timerInterval) {
+    clearInterval(timerInterval);timerInterval=null;
+    document.getElementById("timerStart").textContent="Resume";return;
+  }
+  if(timerSeconds<=0)setTimer(25,"Focus time");
+  document.getElementById("timerStart").textContent="Pause";
+  timerInterval=setInterval(()=>{
+    timerSeconds--;
+    displayTimer();
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);timerInterval=null;
+      document.getElementById("timerStart").textContent="Start";
+      notify("Session complete! Great work.");
+    }
+  },1000);
+}
+function resetTimer() {
+  clearInterval(timerInterval);timerInterval=null;
+  timerSeconds=timerTotal;
+  document.getElementById("timerStart").textContent="Start";displayTimer();
+}
+renderAll();displayTimer();
+</script>
+</body>
+</html>
